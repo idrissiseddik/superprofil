@@ -358,6 +358,17 @@
       font-size: 12px;
       color: #6c757d;
       padding: 12px 0 6px;
+      line-height: 1.6;
+    }
+
+    .dev-signature a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .dev-signature a:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -2327,7 +2338,18 @@
               </div>
             )}
 
-            <div className="dev-signature">Développé par M.Seddik ELidrissi</div>
+            <div className="dev-signature">
+              <div>Développé par M.Seddik ELidrissi</div>
+              <div>
+                <a
+                  href="https://mywebs-steel.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visitez mon Portfolio
+                </a>
+              </div>
+            </div>
           </main>
 
           {/* Fixed Bottom Navigation */}
