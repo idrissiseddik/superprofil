@@ -40,6 +40,112 @@
       z-index: 3000 !important;
     }
 
+    /* Welcome Splash Modal */
+    .welcome-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 66, 152, 0.55);
+      backdrop-filter: blur(6px);
+      z-index: 3500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .welcome-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88dvh;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: welcomePop 0.28s ease-out;
+    }
+
+    @keyframes welcomePop {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .welcome-header {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px 18px;
+      text-align: center;
+      position: relative;
+    }
+
+    .welcome-lang-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .welcome-lang-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .welcome-scroll-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 18px 20px;
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: #343a40;
+      text-align: justify;
+      text-justify: inter-word;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .welcome-scroll-body.is-ar {
+      font-family: 'Noto Naskh Arabic', 'Tahoma', 'Segoe UI', sans-serif;
+      font-size: 15.5px;
+      line-height: 1.9;
+    }
+
+    .welcome-highlight-box {
+      background: #f0f6ff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      text-align: justify;
+      text-justify: inter-word;
+      border-left: 4px solid var(--primary);
+    }
+
+    .welcome-scroll-body.is-ar .welcome-highlight-box {
+      border-left: none;
+      border-right: 4px solid var(--primary);
+    }
+
+    .welcome-footer {
+      flex: 0 0 auto;
+      background: #f8f9fa;
+      border-top: 1px solid #e9ecef;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     /* Fullscreen Initial Loading Overlay */
     .app-loading-overlay {
       position: fixed;
@@ -512,7 +618,7 @@
     };
 
     /* =========================================================================
-     * API & LOADING HELPERS (Aucune source technique exposée à l'utilisateur)
+     * API & LOADING HELPERS
      * ========================================================================= */
     function showLoading(title = 'Chargement en cours...', text = 'Veuillez patienter quelques instants...') {
       Swal.fire({
@@ -618,6 +724,164 @@
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    /* Welcome Modal Component with FR / AR Switch */
+    function WelcomeModal({ isOpen, onClose, primaryColor }) {
+      const [lang, setLang] = useState('fr');
+
+      if (!isOpen) return null;
+
+      const isAr = lang === 'ar';
+
+      return (
+        <div className="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+          <div className="welcome-card">
+            <div className="welcome-header">
+              <button
+                type="button"
+                className="welcome-lang-btn"
+                onClick={() => setLang(isAr ? 'fr' : 'ar')}
+                title={isAr ? 'Passer en Français' : 'التبديل إلى العربية'}
+                aria-label={isAr ? 'Passer en Français' : 'التبديل إلى العربية'}
+              >
+                <i className="fa-solid fa-language"></i>
+                <span>{isAr ? 'FR' : 'عربي'}</span>
+              </button>
+
+              <div
+                className="d-inline-flex align-items-center justify-content-center bg-white bg-opacity-25 rounded-circle mb-2"
+                style={{ width: 46, height: 46 }}
+              >
+                <i className="fa-solid fa-handshake-angle fs-4"></i>
+              </div>
+              <h5 id="welcome-title" className="fw-bold mb-0">
+                {isAr ? 'مرحباً بكم في سوبربروفيل المغرب!' : 'Bienvenue sur SuperProfil Maroc !'}
+              </h5>
+              <small style={{ opacity: 0.9 }}>
+                {isAr ? 'مبادرة مستقلة • قطاع المتاجر الكبرى' : 'Initiative indépendante • Grande distribution'}
+              </small>
+            </div>
+
+            <div
+              className={`welcome-scroll-body ${isAr ? 'is-ar' : ''}`}
+              dir={isAr ? 'rtl' : 'ltr'}
+            >
+              {!isAr ? (
+                <>
+                  <p>
+                    Nous sommes heureux de vous accueillir sur <strong>SuperProfil</strong>, une initiative personnelle et indépendante née d'une idée simple, mais porteuse d'espoir : faciliter la mise en relation entre les personnes à la recherche d'un emploi et les recruteurs du secteur de la grande distribution, notamment les grandes surfaces et les supermarchés.
+                  </p>
+
+                  <p>
+                    Ce projet a été créé avec la volonté d'apporter une contribution au monde de l'emploi, en offrant un espace où les candidats peuvent présenter leur profil, valoriser leurs compétences, exprimer leur intérêt pour de nouvelles opportunités professionnelles et se rapprocher des recruteurs à la recherche de nouveaux talents.
+                  </p>
+
+                  <p className="fw-bold text-primary mb-2">SuperProfil s'adresse à deux communautés :</p>
+
+                  <div className="welcome-highlight-box">
+                    <div className="mb-2">
+                      <strong>💼 Aux candidats :</strong> celles et ceux qui souhaitent intégrer le secteur des grandes surfaces, trouver un emploi, valoriser leur expérience ou donner un nouvel élan à leur parcours professionnel.
+                    </div>
+                    <div>
+                      <strong>🤝 Aux recruteurs :</strong> les professionnels, responsables et acteurs du recrutement qui souhaitent découvrir de nouveaux profils, consulter des candidatures et identifier des personnes motivées et intéressées par leur secteur.
+                    </div>
+                  </div>
+
+                  <p>
+                    Il est important de préciser que <strong>SuperProfil est un projet indépendant</strong>, créé à titre personnel, et qu'il n'est affilié à aucune enseigne ni entreprise. Il s'agit avant tout d'une initiative visant à faciliter les échanges et à créer des opportunités de contact entre les candidats et les recruteurs.
+                  </p>
+
+                  <p>
+                    Nous espérons sincèrement que cette initiative trouvera son utilité, qu'elle grandira grâce à votre participation et qu'elle pourra contribuer, à son échelle, à rapprocher les talents des opportunités professionnelles.
+                  </p>
+
+                  <p>
+                    🙏 Nous invitons les candidats, les recruteurs et toutes les personnes intéressées à découvrir la plateforme, à la partager autour d'elles et à participer à son développement.
+                  </p>
+
+                  <p className="fw-semibold fst-italic text-dark">
+                    Parce que derrière chaque profil se cache un parcours, un talent et peut-être une belle opportunité à saisir !
+                  </p>
+
+                  <div className="text-center border-top pt-3 mt-3">
+                    <div className="fw-bold text-primary fs-5">SUPERPROFIL</div>
+                    <div className="small text-muted mb-2">
+                      Présentez votre profil. Valorisez vos compétences. Connectez-vous aux opportunités. 🤝
+                    </div>
+                    <div className="small fw-bold text-dark">
+                      M.Seddik ELidrissi Admin SuperProfil Maroc
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p>
+                    يسعدنا الترحيب بكم في <strong>سوبربروفيل (SuperProfil)</strong>، وهي مبادرة شخصية ومستقلة وُلدت من فكرة بسيطة لكنها حاملة للأمل: تسهيل الربط بين الباحثين عن عمل والمشغلين في قطاع المتاجر الكبرى، ولا سيما المتاجر الكبرى والسوبرماركت.
+                  </p>
+
+                  <p>
+                    أُنشئ هذا المشروع بدافع المساهمة في عالم الشغل، من خلال توفير فضاء يمكّن المترشحين من عرض ملفاتهم، وإبراز مهاراتهم، والتعبير عن اهتمامهم بفرص مهنية جديدة، والتقارب مع مسؤولي التوظيف الباحثين عن كفاءات جديدة.
+                  </p>
+
+                  <p className="fw-bold text-primary mb-2">يوجّه سوبربروفيل خدماته إلى فئتين:</p>
+
+                  <div className="welcome-highlight-box">
+                    <div className="mb-2">
+                      <strong>💼 للمترشحين:</strong> كل من يرغب في الاندماج بقطاع المتاجر الكبرى، أو إيجاد فرصة عمل، أو تثمين تجربته، أو إعطاء انطلاقة جديدة لمساره المهني.
+                    </div>
+                    <div>
+                      <strong>🤝 للمشغلين:</strong> المهنيون والمسؤولون والفاعلون في التوظيف الذين يرغبون في اكتشاف ملفات جديدة، والاطلاع على الترشيحات، وتحديد أشخاص متحمسين ومهتمين بقطاعهم.
+                    </div>
+                  </div>
+
+                  <p>
+                    من المهم التوضيح أن <strong>سوبربروفيل مشروع مستقل</strong> أُنجز بصفة شخصية، ولا يرتبط بأي علامة تجارية أو شركة. إنه قبل كل شيء مبادرة تهدف إلى تسهيل التواصل وخلق فرص اللقاء بين المترشحين والمشغلين.
+                  </p>
+
+                  <p>
+                    نأمل بصدق أن تجد هذه المبادرة فائدتها، وأن تكبر بفضل مشاركتكم، وأن تساهم قدر الإمكان في تقريب الكفاءات من الفرص المهنية.
+                  </p>
+
+                  <p>
+                    🙏 ندعو المترشحين والمشغلين وكل المهتمين إلى اكتشاف المنصة، ومشاركتها مع محيطهم، والمساهمة في تطويرها.
+                  </p>
+
+                  <p className="fw-semibold text-dark">
+                    لأن وراء كل ملف مساراً وموهبة وربما فرصة جميلة تستحق الاقتناص!
+                  </p>
+
+                  <div className="text-center border-top pt-3 mt-3">
+                    <div className="fw-bold text-primary fs-5">SUPERPROFIL</div>
+                    <div className="small text-muted mb-2">
+                      قدّم ملفك. أبرز مهاراتك. تواصل مع الفرص. 🤝
+                    </div>
+                    <div className="small fw-bold text-dark">
+                      م. الصديق الإدريسي — مشرف سوبربروفيل المغرب
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="welcome-footer">
+              <small className="text-muted d-none d-sm-inline">
+                <i className="fa-solid fa-angles-down me-1"></i>
+                {isAr ? 'مرّر للقراءة' : 'Faites défiler pour lire'}
+              </small>
+              <button
+                type="button"
+                className="btn btn-primary fw-bold px-4 py-2 rounded-pill flex-fill flex-sm-grow-0"
+                style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
+                onClick={onClose}
+              >
+                {isAr ? 'حسناً، الدخول إلى الموقع' : 'OK, accéder au site'}{' '}
+                <i className={`fa-solid ${isAr ? 'fa-arrow-left ms-1' : 'fa-arrow-right ms-1'}`}></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
     }
 
     /* Fullscreen Combobox Picker with Manual Free-Text Entry */
@@ -774,6 +1038,7 @@
     }
 
     function App() {
+      const [showWelcome, setShowWelcome] = useState(true);
       const [mode, setMode] = useState('home'); // 'home' | 'candidate' | 'recruiter'
       const [step, setStep] = useState(1);
       const [submittedSteps, setSubmittedSteps] = useState({});
@@ -834,7 +1099,6 @@
         } catch (e) {}
       }, [feedback]);
 
-      // Chargement initial depuis le serveur
       const loadRemoteData = useCallback(async (silent = false) => {
         if (!IS_REMOTE_ENABLED) {
           setIsInitialLoading(false);
@@ -888,14 +1152,12 @@
         text: ''
       });
 
-      // Admin Panel State
       const [adminUnlocked, setAdminUnlocked] = useState(false);
       const [showAdminModal, setShowAdminModal] = useState(false);
       const [adminTab, setAdminTab] = useState('candidates');
       const [listCategory, setListCategory] = useState('supermarkets');
       const [newListItem, setNewListItem] = useState('');
 
-      // Candidate Form State
       const [form, setForm] = useState({
         fullName: '',
         phone: '',
@@ -914,7 +1176,6 @@
         photoFit: 'cover'
       });
 
-      // Pickers & Modals
       const [showCityPicker, setShowCityPicker] = useState(false);
       const [showRolePicker, setShowRolePicker] = useState(false);
       const [showStorePicker, setShowStorePicker] = useState(false);
@@ -1194,7 +1455,7 @@
           id: 'cand_' + Date.now(),
           ...form,
           fullName: form.fullName.trim(),
-          phone: String(form.phone).trim(), // Conserve le 0 au début
+          phone: String(form.phone).trim(),
           preferredStore: resolvedStore,
           summary: autoSummary,
           createdAt: new Date().toISOString().slice(0, 10),
@@ -1330,7 +1591,6 @@
         });
       };
 
-      // Admin Candidate CRUD
       const handleAdminEditCandidate = (cand) => {
         Swal.fire({
           title: 'Modifier candidat',
@@ -2822,6 +3082,13 @@
               </div>
             </div>
           )}
+
+          {/* Welcome Splash Modal */}
+          <WelcomeModal
+            isOpen={showWelcome}
+            onClose={() => setShowWelcome(false)}
+            primaryColor={config.primaryColor}
+          />
         </div>
       );
     }
