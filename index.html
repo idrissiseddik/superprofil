@@ -141,9 +141,114 @@
       border-top: 1px solid #e9ecef;
       padding: 12px 18px;
       display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    /* Share Site Modal */
+    .share-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(5px);
+      z-index: 3600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .share-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      border-radius: 20px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: welcomePop 0.22s ease-out;
+    }
+
+    .share-header {
+      background: linear-gradient(135deg, #198754, #0f5132);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+    }
+
+    .share-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .share-option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .share-option-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #dee2e6;
+      background: #f8f9fa;
+      color: #212529;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .share-option-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .share-option-btn.opt-whatsapp {
+      background: #e8f8ef;
+      border-color: #a3e4bd;
+      color: #146c43;
+    }
+
+    .share-option-btn.opt-facebook {
+      background: #e7f1ff;
+      border-color: #b6d4fe;
+      color: #0d6efd;
+    }
+
+    .share-option-btn.opt-telegram {
+      background: #e6f6fc;
+      border-color: #a6e1f7;
+      color: #0a7da3;
+    }
+
+    .share-option-btn.opt-sms {
+      background: #fff3cd;
+      border-color: #ffe69c;
+      color: #856404;
+    }
+
+    .share-option-btn.opt-native {
+      background: #f1f3f5;
+      border-color: #ced4da;
+      color: #343a40;
+    }
+
+    .share-option-btn.opt-copy {
+      background: #f0f6ff;
+      border-color: #b6d4fe;
+      color: #084298;
     }
 
     /* Fullscreen Initial Loading Overlay */
@@ -528,6 +633,7 @@
     const FEEDBACK_KEY = 'superprofil_maroc_feedback_v1';
     const USER_PICKED_REACTION_KEY = 'superprofil_maroc_user_reaction_v1';
     const ADMIN_PASSWORD = 'Seddik';
+    const SITE_URL = 'https://superprofil.vercel.app/';
 
     const DEFAULT_CONFIG = {
       appTitle: 'SuperProfil Maroc',
@@ -726,9 +832,340 @@
       });
     }
 
+    /* Share Site Modal (WhatsApp direct / Contacts picker / Other platforms) */
+    function ShareSiteModal({ isOpen, onClose, lang = 'fr', primaryColor }) {
+      const [phone, setPhone] = useState('');
+      const [contactName, setContactName] = useState('');
+      const [errorMsg, setErrorMsg] = useState('');
+      const [hintMsg, setHintMsg] = useState('');
+      const [copied, setCopied] = useState(false);
+
+      useEffect(() => {
+        if (isOpen) {
+          setErrorMsg('');
+          setHintMsg('');
+          setCopied(false);
+        }
+      }, [isOpen]);
+
+      if (!isOpen) return null;
+
+      const isAr = lang === 'ar';
+      const shareTextOnly = isAr
+        ? 'اكتشف سوبربروفيل المغرب، المنصة المخصصة للتوظيف في المتاجر الكبرى والسوبرماركت بالمغرب:'
+        : 'Découvrez SuperProfil Maroc, la plateforme de recrutement dédiée aux grandes surfaces et supermarchés au Maroc :';
+      const fullShareMessage = `${shareTextOnly}\n${SITE_URL}`;
+
+      const hasContactPicker =
+        typeof navigator !== 'undefined' &&
+        'contacts' in navigator &&
+        typeof navigator.contacts.select === 'function';
+
+      const hasWebShare =
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function';
+
+      const handlePickContact = async () => {
+        setErrorMsg('');
+        setHintMsg('');
+        if (!hasContactPicker) {
+          setHintMsg(
+            isAr
+              ? 'الوصول المباشر لدليل الهاتف غير مدعوم في هذا المتصفح. يمكنك إدخال الرقم يدوياً أو الضغط على «اختيار داخل واتساب».'
+              : 'La sélection directe depuis le répertoire n’est pas supportée par ce navigateur. Saisissez le numéro manuellement ou utilisez « Choisir dans WhatsApp ».'
+          );
+          return;
+        }
+        try {
+          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (contacts && contacts.length > 0) {
+            const c = contacts[0];
+            const pickedTel = Array.isArray(c.tel) && c.tel[0] ? c.tel[0] : '';
+            const pickedName = Array.isArray(c.name) && c.name[0] ? c.name[0] : '';
+            if (pickedTel) {
+              setPhone(pickedTel);
+              setContactName(pickedName);
+              setHintMsg(
+                isAr
+                  ? `تم اختيار: ${pickedName || pickedTel}`
+                  : `Contact sélectionné : ${pickedName || pickedTel}`
+              );
+            } else {
+              setErrorMsg(
+                isAr
+                  ? 'هذا الرقم غير متوفر في جهة الاتصال المختارة.'
+                  : 'Aucun numéro trouvé pour ce contact.'
+              );
+            }
+          }
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            setHintMsg(
+              isAr
+                ? 'تعذّر فتح دليل الهاتف. أدخل الرقم يدوياً أو استخدم خيار «اختيار داخل واتساب».'
+                : 'Impossible d’ouvrir le répertoire. Saisissez le numéro ou utilisez « Choisir dans WhatsApp ».'
+            );
+          }
+        }
+      };
+
+      const handleSendWhatsApp = (e) => {
+        if (e) e.preventDefault();
+        setErrorMsg('');
+        const digits = String(phone || '').replace(/\D/g, '');
+        if (digits.length < 8) {
+          setErrorMsg(
+            isAr
+              ? 'المرجو إدخال رقم هاتف صحيح (مثلاً: 0612345678).'
+              : 'Veuillez saisir un numéro de téléphone valide (ex : 0612345678).'
+          );
+          return;
+        }
+        const phoneWa = formatWhatsAppPhone(phone);
+        window.open(
+          `https://wa.me/${phoneWa}?text=${encodeURIComponent(fullShareMessage)}`,
+          '_blank',
+          'noopener,noreferrer'
+        );
+      };
+
+      const handleShareWhatsAppAny = () => {
+        window.open(
+          `https://wa.me/?text=${encodeURIComponent(fullShareMessage)}`,
+          '_blank',
+          'noopener,noreferrer'
+        );
+      };
+
+      const handleShareFacebook = () => {
+        window.open(
+          `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE_URL)}`,
+          '_blank',
+          'noopener,noreferrer'
+        );
+      };
+
+      const handleShareTelegram = () => {
+        window.open(
+          `https://t.me/share/url?url=${encodeURIComponent(SITE_URL)}&text=${encodeURIComponent(shareTextOnly)}`,
+          '_blank',
+          'noopener,noreferrer'
+        );
+      };
+
+      const handleShareSMS = () => {
+        const cleanPhone = String(phone || '').replace(/[^\d+]/g, '');
+        const sep = /iPad|iPhone|iPod/.test(navigator.userAgent) ? '&' : '?';
+        window.location.href = `sms:${cleanPhone}${sep}body=${encodeURIComponent(fullShareMessage)}`;
+      };
+
+      const handleNativeShare = async () => {
+        setErrorMsg('');
+        if (!hasWebShare) {
+          setHintMsg(
+            isAr
+              ? 'المشاركة المباشرة عبر تطبيقات الهاتف غير متاحة هنا. اختر واتساب أو انسخ الرابط.'
+              : 'Le menu de partage du téléphone n’est pas disponible sur ce navigateur. Choisissez une application ou copiez le lien.'
+          );
+          return;
+        }
+        try {
+          await navigator.share({
+            title: 'SuperProfil Maroc',
+            text: shareTextOnly,
+            url: SITE_URL
+          });
+        } catch (err) {
+          // L'utilisateur a annulé le partage
+        }
+      };
+
+      const handleCopyLink = async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(SITE_URL);
+          } else {
+            throw new Error('fallback');
+          }
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = SITE_URL;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+          } catch (err) {}
+          document.body.removeChild(ta);
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2200);
+      };
+
+      return (
+        <div
+          className="share-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="share-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <div className="share-card" dir={isAr ? 'rtl' : 'ltr'}>
+            <div className="share-header">
+              <div className="d-flex align-items-center gap-2">
+                <i className="fa-solid fa-share-nodes fs-5"></i>
+                <h6 id="share-modal-title" className="fw-bold mb-0">
+                  {isAr ? 'مشاركة الموقع' : 'Partager le site'}
+                </h6>
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm btn-light rounded-circle"
+                style={{ width: 32, height: 32, padding: 0 }}
+                onClick={onClose}
+                aria-label={isAr ? 'إغلاق' : 'Fermer'}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div className="share-body">
+              <div className="p-2 px-3 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2 mb-3">
+                <span className="small fw-semibold text-primary text-truncate" dir="ltr">
+                  {SITE_URL}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary rounded-pill px-3 flex-shrink-0"
+                  onClick={handleCopyLink}
+                >
+                  <i className={`fa-solid ${copied ? 'fa-check' : 'fa-copy'} me-1`}></i>
+                  {copied ? (isAr ? 'تم النسخ' : 'Copié !') : (isAr ? 'نسخ' : 'Copier')}
+                </button>
+              </div>
+
+              <form onSubmit={handleSendWhatsApp} className="mb-3">
+                <label className="form-label small fw-bold mb-1">
+                  <i className="fa-brands fa-whatsapp text-success me-1"></i>
+                  {isAr
+                    ? 'إرسال مباشرة على واتساب برقم هاتف:'
+                    : 'Envoyer directement sur WhatsApp à un numéro :'}
+                </label>
+
+                <div className="input-group mb-2">
+                  <input
+                    type="tel"
+                    className={`form-control ${errorMsg ? 'is-invalid' : ''}`}
+                    placeholder={isAr ? 'مثلاً: 0612345678' : 'Ex : 0612345678 ou +2126...'}
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      if (contactName) setContactName('');
+                      if (errorMsg) setErrorMsg('');
+                    }}
+                    dir="ltr"
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={handlePickContact}
+                    title={isAr ? 'اختيار من دليل الهاتف' : 'Choisir dans le répertoire'}
+                  >
+                    <i className="fa-solid fa-address-book me-1"></i>
+                    <span className="small fw-semibold">{isAr ? 'الدليل' : 'Répertoire'}</span>
+                  </button>
+                </div>
+
+                {errorMsg && (
+                  <div className="small text-danger mb-2">
+                    <i className="fa-solid fa-circle-exclamation me-1"></i>
+                    {errorMsg}
+                  </div>
+                )}
+
+                {hintMsg && (
+                  <div className="small text-muted bg-light border rounded-2 p-2 mb-2">
+                    <i className="fa-solid fa-circle-info text-primary me-1"></i>
+                    {hintMsg}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="btn btn-success w-100 fw-bold py-2 rounded-pill"
+                >
+                  <i className="fa-brands fa-whatsapp me-1 fs-6"></i>
+                  {isAr ? 'إرسال الرابط عبر واتساب' : 'Envoyer sur WhatsApp'}
+                </button>
+              </form>
+
+              <div className="text-center small text-muted fw-semibold my-2">
+                {isAr ? 'أو اختر مكان المشاركة:' : 'Ou choisissez où partager :'}
+              </div>
+
+              <div className="share-option-grid">
+                <button
+                  type="button"
+                  className="share-option-btn opt-whatsapp"
+                  onClick={handleShareWhatsAppAny}
+                >
+                  <i className="fa-brands fa-whatsapp fs-5"></i>
+                  <span>{isAr ? 'تطبيق واتساب' : 'WhatsApp (liste)'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="share-option-btn opt-facebook"
+                  onClick={handleShareFacebook}
+                >
+                  <i className="fa-brands fa-facebook fs-5"></i>
+                  <span>Facebook</span>
+                </button>
+                <button
+                  type="button"
+                  className="share-option-btn opt-telegram"
+                  onClick={handleShareTelegram}
+                >
+                  <i className="fa-brands fa-telegram fs-5"></i>
+                  <span>Telegram</span>
+                </button>
+                <button
+                  type="button"
+                  className="share-option-btn opt-sms"
+                  onClick={handleShareSMS}
+                >
+                  <i className="fa-solid fa-comment-sms fs-5"></i>
+                  <span>SMS</span>
+                </button>
+                <button
+                  type="button"
+                  className="share-option-btn opt-native"
+                  onClick={handleNativeShare}
+                >
+                  <i className="fa-solid fa-mobile-screen-button fs-5"></i>
+                  <span>{isAr ? 'تطبيقات أخرى' : 'Autres apps'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="share-option-btn opt-copy"
+                  onClick={handleCopyLink}
+                >
+                  <i className={`fa-solid ${copied ? 'fa-check' : 'fa-link'} fs-6`}></i>
+                  <span>{copied ? (isAr ? 'تم النسخ!' : 'Lien copié !') : (isAr ? 'نسخ الرابط' : 'Copier le lien')}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     /* Welcome Modal Component with FR / AR Switch */
     function WelcomeModal({ isOpen, onClose, primaryColor }) {
       const [lang, setLang] = useState('fr');
+      const [showShare, setShowShare] = useState(false);
 
       if (!isOpen) return null;
 
@@ -865,21 +1302,32 @@
             </div>
 
             <div className="welcome-footer">
-              <small className="text-muted d-none d-sm-inline">
-                <i className="fa-solid fa-angles-down me-1"></i>
-                {isAr ? 'مرّر للقراءة' : 'Faites défiler pour lire'}
-              </small>
               <button
                 type="button"
-                className="btn btn-primary fw-bold px-4 py-2 rounded-pill flex-fill flex-sm-grow-0"
+                className="btn btn-primary fw-bold px-4 py-2 rounded-pill w-100"
                 style={{ backgroundColor: primaryColor, borderColor: primaryColor }}
                 onClick={onClose}
               >
                 {isAr ? 'حسناً، الدخول إلى الموقع' : 'OK, accéder au site'}{' '}
                 <i className={`fa-solid ${isAr ? 'fa-arrow-left ms-1' : 'fa-arrow-right ms-1'}`}></i>
               </button>
+              <button
+                type="button"
+                className="btn btn-outline-success fw-bold px-4 py-2 rounded-pill w-100"
+                onClick={() => setShowShare(true)}
+              >
+                <i className="fa-solid fa-share-nodes me-1"></i>
+                {isAr ? 'مشاركة الموقع' : 'Partager le site'}
+              </button>
             </div>
           </div>
+
+          <ShareSiteModal
+            isOpen={showShare}
+            onClose={() => setShowShare(false)}
+            lang={lang}
+            primaryColor={primaryColor}
+          />
         </div>
       );
     }
